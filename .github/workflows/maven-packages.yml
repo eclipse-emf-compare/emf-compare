@@ -47,7 +47,7 @@ jobs:
       - name: Build the whole reactor and run the core test suite
         run: >-
           mvn -B -ntp -f org.eclipse.emf.compare-parent/pom.xml
-          clean verify -P2026-12,maven-publication -DskipTests
+          clean verify -P2026-12,maven-publication -DskipTests -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
       - name: Check comparison and merge on a Maven classpath
         run: |
           mvn -B -ntp -f plugins/org.eclipse.emf.compare/target/maven/pom.xml \
