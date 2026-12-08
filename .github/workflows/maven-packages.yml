@@ -47,7 +47,7 @@ jobs:
       - name: Build the whole reactor and run the core test suite
         run: >-
           mvn -B -ntp -f org.eclipse.emf.compare-parent/pom.xml
-          clean verify -P2026-03,maven-publication -DskipTests
+          clean verify -P2026-12,maven-publication -DskipTests
       - name: Check comparison and merge on a Maven classpath
         run: |
           mvn -B -ntp -f plugins/org.eclipse.emf.compare/target/maven/pom.xml \
