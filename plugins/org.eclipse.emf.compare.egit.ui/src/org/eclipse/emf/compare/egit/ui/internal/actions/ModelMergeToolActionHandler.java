@@ -24,6 +24,7 @@ import org.eclipse.emf.compare.egit.internal.EGitCompatibilityUtil;
 import org.eclipse.emf.compare.egit.ui.internal.merge.ModelGitMergeEditorInput;
 import org.eclipse.emf.compare.egit.ui.internal.merge.ModelGitMergeEditorInputLegacy;
 import org.eclipse.jface.window.Window;
+import org.eclipse.swt.widgets.Shell;
 
 /**
  * This class extend EGit ModelMergeToolActionHandler in order to give our own editor input.

@@ -56,6 +56,7 @@ import org.eclipse.jgit.lib.FileMode;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.ProgressMonitor;
 import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.merge.MergeAttributes;
 import org.eclipse.jgit.merge.MergeResult;
 import org.eclipse.jgit.merge.RecursiveMerger;
 import org.eclipse.jgit.revwalk.RevTree;
@@ -333,12 +334,10 @@ public class RecursiveModelMerger extends RecursiveMerger {
 			throws MissingObjectException, IncorrectObjectTypeException, CorruptObjectException, IOException {
 		boolean hasWorkingTreeIterator = tw.getTreeCount() > T_FILE;
 		boolean hasAttributeNodeProvider = treeWalk.getAttributesNodeProvider() != null;
-		Attributes[] attributes = {new Attributes(), new Attributes(), new Attributes() };
-		if (hasAttributeNodeProvider) {
-			attributes[T_BASE] = treeWalk.getAttributes(T_BASE);
-			attributes[T_OURS] = treeWalk.getAttributes(T_OURS);
-			attributes[T_THEIRS] = treeWalk.getAttributes(T_THEIRS);
-		}
+		MergeAttributes attributes = hasAttributeNodeProvider
+				? new CurrentTreeWalkEntryMergeAttributes(treeWalk)
+				: MergeAttributes.NO_ATTRIBUTES;
+
 		return processEntry(treeWalk.getTree(T_BASE, CanonicalTreeParser.class),
 				treeWalk.getTree(T_OURS, CanonicalTreeParser.class),
 				treeWalk.getTree(T_THEIRS, CanonicalTreeParser.class),
@@ -689,6 +688,31 @@ public class RecursiveModelMerger extends RecursiveMerger {
 			return makeInSync.add(path);
 		}
 		return false;
+	}
+
+	private static final class CurrentTreeWalkEntryMergeAttributes implements MergeAttributes {
+
+		private final TreeWalk walk;
+
+		public CurrentTreeWalkEntryMergeAttributes(TreeWalk treeWalk) {
+			walk = treeWalk;
+		}
+
+		@Override
+		public Attributes base() {
+			return walk.getAttributes(T_BASE);
+		}
+
+		@Override
+		public Attributes ours() {
+			return walk.getAttributes(T_OURS);
+		}
+
+		@Override
+		public Attributes theirs() {
+			return walk.getAttributes(T_THEIRS);
+		}
+
 	}
 }
 // CHECKSTYLE:ON

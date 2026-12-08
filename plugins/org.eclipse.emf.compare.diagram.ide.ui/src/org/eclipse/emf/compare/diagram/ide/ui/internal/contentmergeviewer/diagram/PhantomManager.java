@@ -22,13 +22,14 @@ import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Iterators;
-import com.google.common.collect.Lists;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.eclipse.draw2d.IFigure;
 import org.eclipse.draw2d.Polyline;
@@ -535,13 +536,11 @@ public class PhantomManager extends AbstractDecoratorManager {
 	 *            The parent view.
 	 * @return The list of views.
 	 */
+	@SuppressWarnings("unchecked")
 	private List<View> getVisibleViews(View parent) {
-		return (List<View>)Lists
-				.newArrayList(Iterators.filter(parent.getChildren().iterator(), new Predicate<Object>() {
-					public boolean apply(Object input) {
-						return input instanceof View && ((View)input).isVisible();
-					}
-				}));
+		Stream<Object> children = parent.getChildren().stream();
+		return children.filter(child -> child instanceof View && ((View)child).isVisible())
+				.map(View.class::cast).collect(Collectors.toList());
 	}
 
 	/**

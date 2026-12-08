@@ -1,12 +1,12 @@
-target "EMF Compare with extras based on 2026-03"
+target "EMF Compare with extras based on 2026-12"
 
-include "../2026-03-sdk.tpd"
+include "../2026-12-sdk.tpd"
 
 with source, requirements
 
 // Sirius
 
-location "https://download.eclipse.org/sirius/updates/releases/7.4.14/2023-03/" {
+location "https://download.eclipse.org/sirius/updates/releases/7.6.2/2025-09" {
 	org.eclipse.sirius lazy
 	org.eclipse.sirius.diagram lazy
 	org.eclipse.sirius.runtime.feature.group lazy
