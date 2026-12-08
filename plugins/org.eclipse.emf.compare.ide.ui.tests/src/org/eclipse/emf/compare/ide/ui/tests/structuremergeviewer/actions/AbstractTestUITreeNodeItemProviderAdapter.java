@@ -19,9 +19,17 @@ public abstract class AbstractTestUITreeNodeItemProviderAdapter extends Abstract
 	protected ICompareEditingDomain editingDomain;
 
 	protected IEMFCompareConfiguration createConfiguration(boolean leftEditable, boolean rightEditable) {
+		return createConfiguration(leftEditable, rightEditable, true);
+	}
+
+	protected IEMFCompareConfiguration createConfiguration(boolean leftEditable, boolean rightEditable,
+			boolean mirrored) {
 		CompareConfiguration cc = new CompareConfiguration();
 		cc.setLeftEditable(leftEditable);
 		cc.setRightEditable(rightEditable);
+		if (!mirrored) {
+			cc.setProperty(CompareConfiguration.MIRRORED, Boolean.FALSE);
+		}
 		EMFCompareConfiguration emfCC = new EMFCompareConfiguration(cc);
 		emfCC.setEditingDomain(editingDomain);
 

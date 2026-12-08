@@ -101,7 +101,7 @@ public class TestBug470503 extends AbstractTestUITreeNodeItemProviderAdapter {
 		final boolean rightEditable = true;
 		final boolean cascadingFilter = true;
 
-		IEMFCompareConfiguration emfCC = createConfiguration(leftEditable, rightEditable);
+		IEMFCompareConfiguration emfCC = createConfiguration(leftEditable, rightEditable, false);
 		MockMergeAction action = new MockMergeAction(emfCC, mergerRegistry, rightToLeft, null);
 
 		// Merge from right to left TitledItem [eSuperTypes delete] difference difference
@@ -128,7 +128,7 @@ public class TestBug470503 extends AbstractTestUITreeNodeItemProviderAdapter {
 		final boolean rightEditable = true;
 		final boolean cascadingFilter = false;
 
-		IEMFCompareConfiguration emfCC = createConfiguration(leftEditable, rightEditable);
+		IEMFCompareConfiguration emfCC = createConfiguration(leftEditable, rightEditable, false);
 		MockMergeAction action = new MockMergeAction(emfCC, mergerRegistry, rightToLeft, null);
 
 		// Merge from right to left TitledItem [eSuperTypes delete] difference difference
