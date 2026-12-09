@@ -5,12 +5,17 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing release tag to publish as its Maven version (e.g. 3.3.29); empty for a snapshot'
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: maven-packages-${{ github.ref }}
+  group: maven-packages-${{ inputs.release_tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -21,9 +26,19 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Validate release tag
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        env:
+          MAVEN_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if ! [[ "$MAVEN_RELEASE_TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo '::error::The release tag must have the form major.minor.patch, for example 3.3.29.'
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c # v6.0.0
         with:
           distribution: temurin
@@ -48,6 +63,14 @@ jobs:
         run: >-
           mvn -B -ntp -f org.eclipse.emf.compare-parent/pom.xml
           clean verify -P2026-12,maven-publication -DskipTests -Djdk.xml.maxGeneralEntitySizeLimit=0 -Djdk.xml.totalEntitySizeLimit=0
+      - name: Set the stable Maven publication version
+        if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+        env:
+          MAVEN_RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          mvn -B -ntp -f plugins/org.eclipse.emf.compare/target/maven/pom.xml \
+            org.codehaus.mojo:versions-maven-plugin:2.21.0:set \
+            -DnewVersion="$MAVEN_RELEASE_TAG" -DgenerateBackupPoms=false
       - name: Check comparison and merge on a Maven classpath
         run: |
           mvn -B -ntp -f plugins/org.eclipse.emf.compare/target/maven/pom.xml \
